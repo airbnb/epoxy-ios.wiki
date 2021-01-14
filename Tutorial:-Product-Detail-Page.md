@@ -4,7 +4,7 @@
 * `EpoxyCollectionView`
 * `EpoxyBars`
 
-**Expected time taken:** 60 minutes
+**Expected time taken:** about 30 minutes
 
 ## Part 1: Setup
 
