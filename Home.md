@@ -6,9 +6,6 @@ Code that is shared across all of the declarative UI systems encompassed in the 
 ### `EpoxyCollectionView`
 A declarative API for driving the content of a `UICollectionView`
 
-### `EpoxyModalPresentations`
-A declarative API to drive the modal presentations of a `UIViewController`
-
 ### `EpoxyNavigationController`
 A declarative API to drive the view controller stack of a `UINavigationController`
 
