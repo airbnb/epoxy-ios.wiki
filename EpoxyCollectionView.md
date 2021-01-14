@@ -1,5 +1,3 @@
-## EpoxyCollectionView
-
 There are two main classes you will interact with when using `EpoxyCollectionView`: `CollectionView` and `EpoxyCollectionViewController`. The former is a `UICollectionView` subclass that acts as the main entry point to using Epoxy, while the latter is a `UIViewController` that can be subclassed and used to easily spin up a new Epoxy-backed screen. However, before we dive into the view layer, we need to introduce `ItemModel` which is the data layer of Epoxy.
 
 ## `ItemModel` and `ItemModeling`
