@@ -1,6 +1,70 @@
 ## EpoxyCollectionView
 
-There are two main classes you will interact with when using `EpoxyCollectionView`: `CollectionView` and `EpoxyCollectionViewController`. The former is a `UICollectionView` subclass that acts as the main entry point to using Epoxy, while the latter is a `UIViewController` that can be subclassed and used to easily spin up a new Epoxy-backed screen. We'll start by taking a look at `EpoxyCollectionViewController`.
+There are two main classes you will interact with when using `EpoxyCollectionView`: `CollectionView` and `EpoxyCollectionViewController`. The former is a `UICollectionView` subclass that acts as the main entry point to using Epoxy, while the latter is a `UIViewController` that can be subclassed and used to easily spin up a new Epoxy-backed screen. However, before we dive into the view layer, we need to introduce `ItemModel` which is the data layer of Epoxy.
+
+## `ItemModel` and `ItemModeling`
+`ItemModels` are the view models of Epoxy - they contain all of the information Epoxy needs to render a view for a given cell in the `CollectionView`. `ItemModels` have a few core properties:
+
+```swift
+// A simplified version of ItemModel to help explain the important properties
+struct ItemModel<View: UIView, Content: Equatable> {
+  // A unique and stable ID that identifies this model.
+  let dataID: AnyHashable
+
+  // The content used to populate the view backed by the model. Content must be equatable for proper cell reuse.
+  let content: Content
+
+  // A closure invoked with context from Epoxy to give you a chance to configure your view's content
+  let configureView: (CallbackContext) -> Void
+
+  // A closure that returns the view that Epoxy will render inside the CollectionView cell. This will only be called when
+  // needed as views are reused.
+  let makeView: () -> View
+}
+```
+
+Constructing an `ItemModel` looks like this:
+```swift
+let model = ItemModel<UILabel, String>(
+  dataID: "my_item",
+  content: "This is a string",
+  configureView: { context in 
+    context.view.text = context.content
+  })
+```
+Note that I didn't need to specify `makeView` here because `Epoxy` will use the default empty initializer of `UIView` to construct a view if you do not provide one. `ItemModels` are immutable, but you can use a chaining syntax to create new `ItemModels` with set properties just like you would with `SwiftUI` `Views`:
+
+```swift
+let model = ItemModel<UILabel, String>(
+  dataID: "my_item",
+  content: "This is a string",
+  configureView: { context in 
+    context.view.text = context.content
+  })
+  .makeView { 
+    let view = UILabel(frame: .zero)
+    view.font = UIFont.preferredFont(forTextStyle: .title1)
+    return view
+  }
+  .didSelect { context in 
+    // Handle selection of this cell
+  }
+```
+Here are a list of modifiers you can use and how they relate to the `UICollectionView`:
+
+| Modifier | Discussion |
+| -------- | ---------- |
+| `alternateStyleID` | Used to prevent cell reuse bugs when using the same View type with different initialized styles. This is discussed in more detail below. |
+| `configureView` | Closure called to configure the view for display. This is called whenever the `UICollectionView` asks for a cell to render. |
+| `content` | Data that will be included in the `context` struct that is passed into most Epoxy callbacks. This is data you need to populate the content of your view. |
+| `dataID` | A unique identifier for this model. This must be unique for each model in a given section. |
+| `didChangeState` | A closure invoked when the cell's state changes. The closure is provided a `context` struct which contains `EpoxyCellState` which is one of `.normal`, `.highlighted`, or `.selected` |
+| `didEndDisplaying` | A closure invoked when the cell containing this model's view stop being displayed |
+| `isMovable` | Whether or not this item can be moved in the CollectionView. This property is associated with the `CollectionViewEpoxyReorderingDelegate` |
+| `makeView` | A closure invoked to build a view for this model when needed. This view will be reused. |
+| `selectionStyle` | The style of selection for cells in the `UICollectionView`. Options are `.noBackground` and `.color(UIColor)` |
+| `setBehaviors` | A closure invoked when the cell needs behaviors reset. This is discussed in further detail below. |
+| `willDisplay` | A closure invoked when the cell containing this model's view will be displayed. |
 
 ### `EpoxyCollectionViewController`
 `EpoxyCollectionViewController` follows a similar convention to `UICollectionViewController` in that you are expected to subclass it and override a few methods to populate your `CollectionView` content. Here's a simple example:
