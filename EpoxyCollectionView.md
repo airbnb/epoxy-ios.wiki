@@ -96,3 +96,41 @@ final class FeatureViewController: EpoxyCollectionViewController {
 
 }
 ```
+
+### `CollectionView`
+
+You can also use `CollectionView` by itself without needing to subclass `EpoxyCollectionViewController`. The `CollectionView` class is a subclass of `UICollectionView`, but must be configured using `SectionModels` instead of using a delegate and data source. All you need to do is set up the `CollectionView` with a layout, add it to the view hierarchy, and call `setSections(_ sections: [SectionModel], animated: Bool)` to have Epoxy render your content. Here's an example implementation:
+
+```swift
+final class CustomCollectionViewController: UIViewController {
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.addSubview(collectionView)
+    NSLayoutConstraint.activate([
+      collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      collectionView.topAnchor.constraint(equalTo: view.topAnchor),
+      collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+    ])
+    updateSections(animated: false)
+  }
+
+  // MARK: Private
+
+  // set up whatever UICollectionViewLayout you want
+  private lazy var collectionView = CollectionView(collectionViewLayout: ...)
+
+  private func updateSections(animated: Bool) {
+    collectionView.setSections(sections, animated: animated)
+  }
+
+  private var sections: [SectionModel] {
+    [
+      // set up items just as before
+      SectionModel(items: ...)
+    ]
+  }
+
+}
+```
