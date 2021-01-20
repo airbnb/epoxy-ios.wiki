@@ -64,8 +64,8 @@ Here are a list of modifiers you can use and how they relate to the `UICollectio
 | `setBehaviors` | A closure invoked when the cell needs behaviors reset. This is discussed in further detail below. |
 | `willDisplay` | A closure invoked when the cell containing this model's view will be displayed. |
 
-### `EpoxyCollectionViewController`
-`EpoxyCollectionViewController` follows a similar convention to `UICollectionViewController` in that you are expected to subclass it and override a few methods to populate your `CollectionView` content. Here's a simple example:
+### `CollectionViewController`
+`CollectionViewController` follows a similar convention to `UICollectionViewController` in that you are expected to subclass it and override a few methods to populate your `CollectionView` content. Here's a simple example:
 
 ```swift
 final class FeatureViewController: CollectionViewController {
@@ -99,7 +99,7 @@ final class FeatureViewController: CollectionViewController {
 
 ### `CollectionView`
 
-You can also use `CollectionView` by itself without needing to subclass `EpoxyCollectionViewController`. The `CollectionView` class is a subclass of `UICollectionView`, but must be configured using `SectionModels` instead of using a delegate and data source. All you need to do is set up the `CollectionView` with a layout, add it to the view hierarchy, and call `setSections(_ sections: [SectionModel], animated: Bool)` to have Epoxy render your content. Here's an example implementation:
+You can also use `CollectionView` by itself without needing to subclass `CollectionViewController`. The `CollectionView` class is a subclass of `UICollectionView`, but must be configured using `SectionModels` instead of using a delegate and data source. All you need to do is set up the `CollectionView` with a layout, add it to the view hierarchy, and call `setSections(_ sections: [SectionModel], animated: Bool)` to have Epoxy render your content. Here's an example implementation:
 
 ```swift
 final class CustomCollectionViewController: UIViewController {
