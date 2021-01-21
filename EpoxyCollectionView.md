@@ -134,3 +134,27 @@ final class CustomCollectionViewController: UIViewController {
 
 }
 ```
+
+### `UICollectionViewFlowLayout`
+You can use `CollectionView` and `CollectionViewController` with a standard `UICollectionViewFlowLayout` while leveraging `Epoxy`'s declarative API. There are extensions to `ItemModeling` and `SectionModel` that provide a chainable syntax for all of the `UICollectionViewDelegateFlowLayout` methods. You can find a working example of this in the Example app under "Flow Layout demo".
+
+`ItemModeling` supports setting an item size like this:
+```swift
+Row.itemModel(
+  dataID: DataIDs.row,
+  content: .init(title: "My Row"),
+  style: .small)
+  .flowLayoutItemSize(.init(width: 250, height: 120))
+```
+As long as you initialize the `CollectionView` or `CollectionViewController` with a `UICollectionViewFlowLayout` these values will automatically be used for the size of the item.
+
+`SectionModel` also has support for item size, and it applies that item size to every item in that section. `SectionModel` has support for the rest of the normal delegate callbacks as well:
+
+```swift
+SectionModel(items: [...])
+  .flowLayoutSectionInset(.init(top: 0, left: 24, bottom: 0, right: 24))
+  .flowLayoutMinimumLineSpacing(8)
+  .flowLayoutMinimumInteritemSpacing(8)
+  .flowLayoutHeaderReferenceSize(.init(width: 0, height: 50))
+  .flowLayoutFooterReferenceSize(.init(width: 0, height: 50))
+```
