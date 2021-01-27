@@ -5,14 +5,12 @@ final class ViewController: UIViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    topBarInstaller.setBars(topBars, animated: false)
-    bottomBarInstaller.setBars(bottomBars, animated: false)
     topBarInstaller.install()
     bottomBarInstaller.install()
   }
 
-  private lazy var topBarInstaller = TopBarInstaller(viewController: self)
-  private lazy var bottomBarInstaller = BottomBarInstaller(viewController: self)
+  private lazy var topBarInstaller = TopBarInstaller(viewController: self, bars: topBars)
+  private lazy var bottomBarInstaller = BottomBarInstaller(viewController: self, bars: bottomBars)
 
   private var topBars: [BarModeling] {
     [
@@ -34,15 +32,12 @@ Each bar is represented by a `BarModel` which follows the same conventions as al
 ```swift
 private var bottomBars: [BarModeling] {
   [
-    BarModel<UIButton, String>(
+    BarModel<UIButton>(
+      params: UIButton.ButtonType.system,
       content: "Buy Now",
-      makeView: {
-        let button = UIButton(type: .system)
-        button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .title2)
-        return button
-      },
-      configureView: { context in
-        context.view.setTitle(context.content, for: .normal)
+      makeView: { UIButton(type: .system) },
+      configureView: { context, content in
+        context.view.setTitle(content, for: .normal)
       })
   ]
 }
