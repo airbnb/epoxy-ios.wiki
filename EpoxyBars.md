@@ -35,7 +35,7 @@ private var bottomBars: [BarModeling] {
     BarModel<UIButton>(
       params: UIButton.ButtonType.system,
       content: "Buy Now",
-      makeView: (UIButton.init(type:)),
+      makeView: UIButton.init(type:),
       configureView: { context, content in
         context.view.setTitle(content, for: .normal)
       })
