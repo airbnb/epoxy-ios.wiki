@@ -12,8 +12,8 @@ struct ItemModel<View: UIView, Content: Equatable> {
   // The content used to populate the view backed by the model. Content must be equatable for proper cell reuse.
   let content: Content
 
-  // A closure invoked with context from Epoxy to give you a chance to configure your view's content
-  let configureView: (CallbackContext) -> Void
+  // A closure invoked with context from Epoxy to give you a chance to set your view's content
+  let setContent: (CallbackContext) -> Void
 
   // A closure that returns the view that Epoxy will render inside the CollectionView cell. This will only be called when
   // needed as views are reused.
@@ -21,39 +21,58 @@ struct ItemModel<View: UIView, Content: Equatable> {
 }
 ```
 
-Constructing an `ItemModel` looks like this:
-```swift
-let model = ItemModel<UILabel, String>(
-  dataID: "my_item",
-  content: "This is a string",
-  configureView: { context in 
-    context.view.text = context.content
-  })
-```
-Note that I didn't need to specify `makeView` here because `Epoxy` will use the default empty initializer of `UIView` to construct a view if you do not provide one. `ItemModels` are immutable, but you can use a chaining syntax to create new `ItemModels` with set properties just like you would with `SwiftUI` `Views`:
+### Using `EpoxyableView`
+
+As long as your `UIView` subclass conforms to `EpoxyableView` from `EpoxyCore` you can generate `ItemModels` with a much nicer syntax than initializing them manually. In this example I have an `ImageRow` component that conforms to `EpoxyableView`:
 
 ```swift
-let model = ItemModel<UILabel, String>(
-  dataID: "my_item",
-  content: "This is a string",
-  configureView: { context in 
-    context.view.text = context.content
+ImageRow.itemModel(
+  dataID: DataID.imageRow,
+  content: .init(
+    title: "Title text",
+    subtitle: "Subtitle text",
+    imageURL: URL(string: "...")!),
+  style: .standard)
+```
+
+This convenience method will generate the `setContent` and `makeView` closures for you.
+
+To construct an `ItemModel` without conforming to `EpoxyableView` looks like this:
+```swift
+let model = ItemModel<ImageRow>(
+  dataID: DataID.imageRow,
+  params: ImageRowStyle.standard,
+  content: ImageRowContent(
+    title: "Title text",
+    subtitle: "Subtitle text",
+    imageURL: URL(string: "...")!),
+  makeView: { params in 
+    ImageRow(style: params)
+  },
+  setContent: { context, content in 
+    context.view.setContent(content)
   })
-  .makeView { 
-    let view = UILabel(frame: .zero)
-    view.font = UIFont.preferredFont(forTextStyle: .title1)
-    return view
-  }
+```
+
+`ItemModels` are immutable, but you can use a chaining syntax to create new `ItemModels` with set properties just like you would with `SwiftUI` `Views`:
+
+```swift
+let item = ImageRow.itemModel(
+  dataID: DataID.imageRow,
+  content: .init(
+    title: "Title text",
+    subtitle: "Subtitle text",
+    imageURL: URL(string: "...")!),
+  style: .standard)
   .didSelect { context in 
     // Handle selection of this cell
   }
 ```
-Here are a list of modifiers you can use and how they relate to the `UICollectionView`:
+Here are a list of modifiers you can use and how they relate to `UICollectionView`:
 
 | Modifier | Discussion |
 | -------- | ---------- |
 | `alternateStyleID` | Used to prevent cell reuse bugs when using the same View type with different initialized styles. This is discussed in more detail below. |
-| `configureView` | Closure called to configure the view for display. This is called whenever the `UICollectionView` asks for a cell to render. |
 | `content` | Data that will be included in the `context` struct that is passed into most Epoxy callbacks. This is data you need to populate the content of your view. |
 | `dataID` | A unique identifier for this model. This must be unique for each model in a given section. |
 | `didChangeState` | A closure invoked when the cell's state changes. The closure is provided a `context` struct which contains `EpoxyCellState` which is one of `.normal`, `.highlighted`, or `.selected` |
@@ -62,17 +81,21 @@ Here are a list of modifiers you can use and how they relate to the `UICollectio
 | `makeView` | A closure invoked to build a view for this model when needed. This view will be reused. |
 | `selectionStyle` | The style of selection for cells in the `UICollectionView`. Options are `.noBackground` and `.color(UIColor)` |
 | `setBehaviors` | A closure invoked when the cell needs behaviors reset. This is discussed in further detail below. |
+| `setContent` | Closure called to set the content on the view. This is called whenever the `UICollectionView` asks for a cell to render. |
 | `willDisplay` | A closure invoked when the cell containing this model's view will be displayed. |
 
 ### `CollectionViewController`
-`CollectionViewController` follows a similar convention to `UICollectionViewController` in that you are expected to subclass it and override a few methods to populate your `CollectionView` content. Here's a simple example:
+`CollectionViewController` can be used as-is by passing in a set of sections, or you can subclass it and set the sections yourself. Here's an example of a subclass:
 
 ```swift
 final class FeatureViewController: CollectionViewController {
 
-  // override this method and return an array of populated `SectionModels` which will be used
-  // to render the content of your ViewController
-  override func epoxySections() -> [SectionModel] {
+  init() {
+    super.init(layout: UICollectionViewCompositionalLayout.list())
+    setSections(sections, animated: false)
+  }
+
+  var sections: [SectionModel] {
     [
       SectionModel(items: items)
     ]
@@ -97,9 +120,17 @@ final class FeatureViewController: CollectionViewController {
 }
 ```
 
+I could have created the same `ViewController` by initializing a `CollectionViewController` with the sections I want to render:
+
+```swift
+let viewController = CollectionViewController(
+  layout: UICollectionViewCompositionalLayout.list(), 
+  sections: sections)
+```
+
 ### `CollectionView`
 
-You can also use `CollectionView` by itself without needing to subclass `CollectionViewController`. The `CollectionView` class is a subclass of `UICollectionView`, but must be configured using `SectionModels` instead of using a delegate and data source. All you need to do is set up the `CollectionView` with a layout, add it to the view hierarchy, and call `setSections(_ sections: [SectionModel], animated: Bool)` to have Epoxy render your content. Here's an example implementation:
+You can also use `CollectionView` by itself without using `CollectionViewController`. The `CollectionView` class is a subclass of `UICollectionView`, but must be configured using `SectionModels` instead of using a delegate and data source. All you need to do is set up the `CollectionView` with a layout, add it to the view hierarchy, and call `setSections(_ sections: [SectionModel], animated: Bool)` to have Epoxy render your content. Here's an example implementation:
 
 ```swift
 final class CustomCollectionViewController: UIViewController {
@@ -119,7 +150,7 @@ final class CustomCollectionViewController: UIViewController {
   // MARK: Private
 
   // set up whatever UICollectionViewLayout you want
-  private lazy var collectionView = CollectionView(collectionViewLayout: ...)
+  private lazy var collectionView = CollectionView(layout: ...)
 
   private func updateSections(animated: Bool) {
     collectionView.setSections(sections, animated: animated)
@@ -135,8 +166,10 @@ final class CustomCollectionViewController: UIViewController {
 }
 ```
 
+### 
+
 ### `UICollectionViewFlowLayout`
-You can use `CollectionView` and `CollectionViewController` with a standard `UICollectionViewFlowLayout` while leveraging `Epoxy`'s declarative API. There are extensions to `ItemModeling` and `SectionModel` that provide a chainable syntax for all of the `UICollectionViewDelegateFlowLayout` methods. You can find a working example of this in the Example app under "Flow Layout demo".
+You can use `CollectionView` and `CollectionViewController` with a standard `UICollectionViewFlowLayout` while leveraging `Epoxy`'s declarative API. There are extensions to `ItemModeling` and `SectionModel` that provide a chain-able syntax for all of the `UICollectionViewDelegateFlowLayout` methods. You can find a working example of this in the Example app under "Flow Layout demo".
 
 `ItemModeling` supports setting an item size like this:
 ```swift
