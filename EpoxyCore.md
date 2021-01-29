@@ -97,10 +97,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     ...
     EpoxyLogger.shared = EpoxyLogger(
       assert: { condition, message, fileID, line in 
-        // custom logging of assertions here
+        // custom handling of assertions here
       },
       assertionFailure: { message, fileID, line in
-        // custom logging of assertion failures here
+        // custom handling of assertion failures here
       },
       warn: { message, fileID, line in 
         // custom handling of warnings here
