@@ -4,7 +4,7 @@
 * `EpoxyCollectionView`
 * `EpoxyBars`
 
-**Expected time taken:** about 30 minutes
+**Expected time taken:** about 30-45 minutes
 
 ## Part 1: Setup
 
@@ -59,26 +59,26 @@ final class ProductViewController: EpoxyCollectionViewController {
 }
 ```
 
-## Part 3: Rendering items in the `CollectionView`
-
-Now that our `CollectionViewController` is properly set up, we need to tell it about the items we want to render. To do this using `EpoxyCollectionViewController` we just need to override the `epoxySections()` method and return an array of `EpoxySections`:
+Now that our `CollectionViewController` is properly set up, we need to tell it about the items we want to render. To do this using `EpoxyCollectionViewController` we just need to set an array of `SectionModels`:
 
 ```swift
 final class ProductViewController: EpoxyCollectionViewController {
 
-  override func epoxySections() -> [SectionModel] {
-    [
-      SectionModel(items: items)
-    ]
+  init() {
+    super.init(collectionViewLayout: UICollectionViewCompositionalLayout.listNoDividers())
+    setSections(sections, animated: false)
   }
 
-  private var items: [ItemModeling] {
+  private var sections: [SectionModel] {
     [
     ]
   }
 
 }
 ```
+
+## Part 3: Rendering items in the `CollectionView`
+
 We can then start building out our page in this `items` array by creating an `ItemModel` for each view we want to render. In order to keep track of which model is which, we associate a `dataID` with each model. The easiest way to create unique IDs for your items is by creating an enum:
 
 ```swift
@@ -89,26 +89,91 @@ private enum DataIDs {
 }
 ```
 
-Now we can create our items. Let's start with the `UIImageView` at the very top:
+Now we can create our items. Let's start with the image at the very top. We could use a `UIImageView` directly and set it up in our `ItemModel`, however we believe it's a best practice to create a reusable component for each element on our screen. When we do that, we can conform our component to `EpoxyableView` and capitalize on the many benefits of doing so.
+
+#### Benefits of using `EpoxyableView`
+* A consistent API for all of your components
+* Allows you to use convenience initializers for `ItemModel` to make the creation of `ItemModels` easier, consistent, and less error-prone.
+* Separating out your component configuration into a set of immutable styles and settable content values keeps your components performant and easier to reason about
+
+So with all that being said, lets create a new component for our image at the top. In the Example app we called this `ImageMarquee`. 
+
+The only additions we need when conforming to `EpoxyableView` are `Content` and `Style` models. The `Content` model contains all of the data you set on your view each time the cell gets dequeued and set up. The `Style` model contains everything that doesn't change about your component between renders. If you are used to vanilla `UIKit` you can think of your component as a `UICollectionViewCell` subclass, and the `Content` model is everything you would reset in `prepareForReuse` and the `Style` is anything that doesn't need to be reset. You can find out more about `EpoxyableView` in the [`EpoxyCore`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore) documentation.
 
 ```swift
-ItemModel<UIImageView, URL>(
-  datatID: DataIDs.imageHeader,
-  content: URL(string: "https://picsum.photos/id/350/500/500")!,
-  configureView: { context in
-    // this uses a simple extension on UIImageView to download and set an image
-    context.view.setURL(context.content)
-  })
-  .makeView {
-    let view = UIImageView()
-    view.contentMode = .scaleAspectFill
-    view.clipsToBounds = true
-    view.translatesAutoresizingMaskIntoConstraints = false
-    view.heightAnchor.constraint(equalToConstant: 250).isActive = true
-    return view
+import Epoxy
+import UIKit
+
+final class ImageMarquee: UIView, EpoxyableView {
+
+  // MARK: Lifecycle
+  init(style: Style) {
+    self.style = style
+    super.init(frame: .zero)
+    contentMode = style.contentMode
+    clipsToBounds = true
+    addSubviews()
+    constrainSubviews()
   }
+
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  // MARK: Internal
+
+  // The height of the ImageView only needs to be configured once, which is
+  // why it's in our style. If we included it in our content we would have
+  // to update the NSLayoutConstraint every time this view came onscreen 
+  // which could negatively impact performance
+  struct Style: Hashable {
+    var height: CGFloat
+    var contentMode: UIView.ContentMode
+  }
+
+  // The imageURL will need to be set every time to ensure we are rendering
+  // the correct image
+  struct Content: Equatable {
+    var imageURL: URL?
+  }
+
+  func setContent(_ content: Content, animated: Bool) {
+    imageView.setURL(content.imageURL)
+  }
+
+  // MARK: Private
+  private let style: Style
+  private let imageView = UIImageView()
+
+  private func addSubviews() {
+    addSubview(imageView)
+  }
+
+  private func constrainSubviews() {
+    imageView.translatesAutoresizingMaskIntoConstraints = false
+    let heightAnchor = imageView.heightAnchor.constraint(equalToConstant: style.height)
+    heightAnchor.priority = .defaultHigh
+    NSLayoutConstraint.activate([
+      heightAnchor,
+      imageView.leadingAnchor.constraint(equalTo: leadingAnchor),
+      imageView.topAnchor.constraint(equalTo: topAnchor),
+      imageView.trailingAnchor.constraint(equalTo: trailingAnchor),
+      imageView.bottomAnchor.constraint(equalTo: bottomAnchor),
+    ])
+  }
+
+}
 ```
-You'll notice that `configureView` simply sets the content from our `CallbackContext` on the view, while `makeView` sets up the view and sets properties that only need to be set one time. If you run the app, you should see the image view show up at the top of the screen!
+
+Now that we have a component for our image, we can build the `ItemModel` for it like this:
+
+```swift
+ImageMarquee.itemModel(
+  dataID: DataID.headerImage,
+  content: .init(imageURL: URL(string: "https://picsum.photos/id/350/500/500")!),
+  style: .init(height: 250, contentMode: .scaleAspectFill))
+```
+If you run the app, you should see the image view show up at the top of the screen!
 
 Try adding the title row and image row components yourself. You can see examples of implementations of these components in [Row](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/Row.swift) and [ImageRow](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ImageRow.swift) in the Example app. Verify your implementation against the [`ProductViewController` example in the `EpoxyExample` app](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift).
 
@@ -130,7 +195,7 @@ final class ProductViewController: EpoxyCollectionViewController {
 }
 ```
 
-Once the installer is installed, we need to provide it a set of bars to render. These follow the same conventions as `EpoxyCollectionView`:
+Once the installer is installed, we need to provide it a set of bars to render. These follow the same conventions as `EpoxyCollectionView`. In the example below we have a component called [`ButtonRow`](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ButtonRow.swift) which conforms to `EpoxyableView`:
 
 ```swift
 override viewDidLoad() {
@@ -143,17 +208,10 @@ override viewDidLoad() {
 
 private var bars: [BarModeling] {
   [
-    BarModel<ButtonRow, String>(
-      content: "Buy Now",
-      makeView: {
-        ButtonRow()
-      },
-      configureView: { context in
-        context.view.text = context.content
-      })
+    ButtonRow.barModel(content: .init(text: "Buy now"))
   ]
 }
 ```
-This is using a simple component called `ButtonRow` which you can find [here](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ButtonRow.swift). The `BottomBarInstaller` will handle all of the content inset adjustments and respect the `safeAreaInsets` for you, and ensure that the bar stays constrained to the bottom of the screen.
+The `BottomBarInstaller` will handle all of the content inset adjustments and respect the `safeAreaInsets` for you, and ensure that the bar stays constrained to the bottom of the screen.
 
 Re-run the app and you should have our final result!
