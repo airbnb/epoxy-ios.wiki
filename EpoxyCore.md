@@ -79,3 +79,34 @@ let section3 = StringSection(
 let changeset = [section1, section2].makeSectionedChangeset(from: [section3])
 ```
 The resulting `changeset` above will be populated with the necessary changes to go from the set of sections in the first array to the set of sections in the second array. It will include information about the sections that have been moved, inserted, or deleted as well as the items that have been moved, inserted, or deleted using `IndexPaths` to give information on the item's location in the section.
+
+## Logging
+[`EpoxyLogger`](https://github.com/airbnb/epoxy-ios/blob/master/Sources/EpoxyCore/Logging/EpoxyLogger.swift) provides a way to intercept assertions, assertionFailures, and warnings that occur within Epoxy. In order to use it, you just need to set the global `EpoxyLogger.shared` to your own instance of `EpoxyLogger`. As an example, you could do this in your `AppDelegate` to intercept assertions and log them to a server:
+
+```swift
+import Epoxy
+
+@UIApplicationMain
+class AppDelegate: UIResponder, UIApplicationDelegate {
+
+ func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?)
+    -> Bool
+  {
+    ...
+    EpoxyLogger.shared = EpoxyLogger(
+      assert: { condition, message, fileID, line in 
+        // custom logging of assertions here
+      },
+      assertionFailure: { message, fileID, line in
+        // custom logging of assertion failures here
+      },
+      warn: { message, fileID, line in 
+        // custom handling of warnings here
+      })
+    return true
+  }
+
+}
+```
