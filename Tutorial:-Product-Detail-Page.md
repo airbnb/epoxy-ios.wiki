@@ -54,7 +54,7 @@ We can now use this layout to initialize our superclass:
 ```swift
 final class ProductViewController: EpoxyCollectionViewController {
   init() {
-    super.init(collectionViewLayout: UICollectionViewCompositionalLayout.listNoDividers())
+    super.init(layout: UICollectionViewCompositionalLayout.listNoDividers())
   }
 }
 ```
@@ -65,7 +65,7 @@ Now that our `CollectionViewController` is properly set up, we need to tell it a
 final class ProductViewController: EpoxyCollectionViewController {
 
   init() {
-    super.init(collectionViewLayout: UICollectionViewCompositionalLayout.listNoDividers())
+    super.init(layout: UICollectionViewCompositionalLayout.listNoDividers())
     setSections(sections, animated: false)
   }
 
