@@ -12,3 +12,6 @@ A declarative API to drive the view controller stack of a `UINavigationControlle
 ### `EpoxyBars`
 A declarative API to drive the fixed bars at the top and bottom of a screen.
 
+### `EpoxyPresentations`
+A declarative API to drive the modal presentation of a `UIViewController`
+
