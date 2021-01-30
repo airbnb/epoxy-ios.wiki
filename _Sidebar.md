@@ -1,5 +1,8 @@
 # Epoxy
 #### [`EpoxyCore`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore)
+* [Diffing](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#diffing)
+* [Logging](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#logging)
+* [Views](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#views)
 
 #### [`EpoxyCollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView)
 * [`ItemModel` and `ItemModeling`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#itemmodel-and-itemmodeling)
@@ -13,6 +16,8 @@
 * [Basic usage](https://github.com/airbnb/epoxy-ios/wiki/EpoxyNavigationController#basic-usage)
 * [Nested `UINavigationControllers`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyNavigationController#nested-uinavigationcontrollers)
 * [Navigation callbacks](https://github.com/airbnb/epoxy-ios/wiki/EpoxyNavigationController#navigation-callbacks)
+
+#### [`EpoxyPresentations`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyPresentations)
 
 #### Tutorials
 * [ProductViewController](https://github.com/airbnb/epoxy-ios/wiki/Tutorial:-Product-Detail-Page)
