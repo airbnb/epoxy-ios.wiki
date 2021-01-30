@@ -1,7 +1,7 @@
 `EpoxyCore` contains shared logic that all of the other `Epoxy` module rely on. While we feel that `EpoxyCore` is best used with the rest of `Epoxy`, you can certainly use it by itself.
 
 ## Diffing
-The diffing section of `EpoxyCore` implements a version of [Paul Heckel's difference algorithm](https://dl.acm.org/doi/10.1145/359460.359467) for fast and efficient diffing between two collections. There are two protocols of note: `Diffable` and `DiffableSection`:
+The diffing section of `EpoxyCore` implements a version of [Paul Heckel's difference algorithm](https://dl.acm.org/doi/10.1145/359460.359467) for fast and efficient diffing between two collections. The two protocols of note here aer `Diffable` and `DiffableSection`:
 
 ```swift
 /// A protocol that allows us to check identity and equality between items for the purposes of
@@ -33,7 +33,7 @@ public protocol DiffableSection: Diffable {
   var diffableItems: DiffableItems { get }
 }
 ```
-Conforming to these protocol allows you to easily create changesets between two sets of `Diffables` or two sets of `DiffableSections`:
+Conforming to these protocols allows you to easily create changesets between two sets of `Diffables` or two sets of `DiffableSections`:
 
 ```swift
 extension String: Diffable {
@@ -110,3 +110,77 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 ```
+
+## Views
+
+The views section of `EpoxyCore` contains protocols that define a standardized way to create and configure views in an application. Let's go through each one, what it defines, and why it is useful:
+
+### `StyledView`
+
+The `StyledView` protocol defines a standard way of initializing a `UIView` with an associated `Style` type:
+```swift
+public protocol StyledView: UIView {
+  associatedtype Style: Hashable = Never
+
+  init(style: Style)
+}
+```
+
+The intention is for your `Style` type to contain everything you need to configure a given view when it is initialized. As an example, we could write a `Style` for `UILabel` that configures the label with a `font` and `textColor`:
+
+```swift
+extension UILabel: StyledView {
+  struct Style: Hashable {
+    let font: UIFont
+    let textColor: UIColor
+  }
+
+  convenience init(style: Style) {
+    super.init(frame: .zero)
+    font = style.font
+    textColor = style.textColor
+  }
+}
+
+let label = UILabel(style: .init(font: UIFont.preferredFont(forTextStyle: .body), textColor: .black))
+```
+
+Having a consistent way to initialize all of the views in your application makes using your components easier, and requires less documentation while still maintaining clarity.
+
+The style is `Hashable` to enable differentiating between styles, and is used mainly by [`EpoxyCollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#using-epoxyableview). 
+
+### `ContentConfigurableView`
+The `ContentConfigurableView` protocol defines a standardized way to set the content of a view. Instead of having a separate property for each part of the content your view displays, we wrap it up into one type so we can set it all at once:
+
+```
+public protocol ContentConfigurableView: UIView {
+  associatedtype Content: Equatable = Never
+
+  func setContent(_ content: Self.Content, animated: Bool)
+}
+```
+
+As an example, imagine we had a component called `CheckboxRow` that displays a title, subtitle, and a checkbox that is either checked or unchecked. We could have 3 properties on this component: `title: String`, `subtitle: String`, and `isChecked: Bool`. While this is certainly an acceptable way to write components, we find it easier to have a consistent way to set the content on any component which makes it much easier to know how to use and interact with a component. Here's what that content would look like for `CheckboxRow`:
+
+```swift
+class CheckboxRow: UIView, ContentConfigurableView {
+  
+  struct Content: Equatable {
+    let title: String
+    let subtitle: String
+    let isChecked: Bool
+  }
+
+  let titleLabel = UILabel()
+  let subtitleLabel = UILabel()
+  let checkmarkView = UIImageView()
+
+  func setContent(_ content: Content, animated: Bool) {
+    titleLabel.text = content.title
+    subtitleLabel.text = content.subtitle
+    checkmarkView.image = content.isChecked ? checkedImage : uncheckedImage
+  }
+}
+```
+
+The `Content` type being `Equatable` is used by `EpoxyCollectionView` to perform performant diffing when setting sections on a `CollectionView`. 
