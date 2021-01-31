@@ -111,7 +111,7 @@ public protocol BehaviorsConfigurableView: UIView {
 As an example, we could define a `ButtonRow` that has a tap handler closure as part of its `Behaviors`:
 
 ```swift
-final class ButtonRow: UIView, EpoxyableView {
+final class ButtonRow: UIView, BehaviorsConfigurableView {
 
   struct Behaviors {
     var didTap: (() -> Void)?
