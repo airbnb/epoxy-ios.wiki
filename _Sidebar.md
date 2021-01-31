@@ -3,6 +3,7 @@
 * [Views](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#views)
 * [Diffing](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#diffing)
 * [Logging](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#logging)
+* [Models](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#models)
 
 #### [`EpoxyCollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView)
 * [`ItemModel` and `ItemModeling`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#itemmodel-and-itemmodeling)

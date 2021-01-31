@@ -2,7 +2,25 @@
 
 ## Views
 
-The views section of `EpoxyCore` contains protocols that define a standardized way to create and configure views in an application. Let's go through each one, what it defines, and why it is useful:
+The views section of `EpoxyCore` contains protocols that define a standardized way to create and configure `UIView`s in your app.
+
+Together, these protocols form the `EpoxyableView` protocol composition, which you can conform custom custom views to make them simple to integrate with any Epoxy APIs:
+```swift
+public typealias EpoxyableView = StyledView & ContentConfigurableView & BehaviorsConfigurableView
+```
+
+When your `UIView` conforms to `EpoxyableView`, you can use a convenience API for creating Epoxy models for that view, for example here's how you would create an `ItemModel` for a `ButtonRow` view that conforms to `EpoxyableView`:
+
+```swift
+ButtonRow.barModel(
+  content: .init(text: "Click me!"),
+  behaviors: .init(didTap: {
+    // Handle button selection
+  }),
+  style: .system)
+```
+
+Let's go through each of the constituent protocols of `EpoxyableView` and see what they each define, and why they're useful:
 
 ### `StyledView`
 
@@ -36,12 +54,14 @@ let label = UILabel(style: .init(font: UIFont.preferredFont(forTextStyle: .body)
 
 Having a consistent way to initialize all of the views in your application makes using your components easier, and requires less documentation while still maintaining clarity.
 
-The style is `Hashable` to enable differentiating between styles, and is used mainly by [`EpoxyCollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#using-epoxyableview).
+The style is `Hashable` to enable differentiating between styles, and is used mainly by [`EpoxyCollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#using-epoxyableview), allowing views of the same type with equal `Style`s to be reused.
+
+The style defaults to `Never` to allow for views that don't have initializer parameters to conform to `EpoxyableView`. For example, a simple divider view might have no initializer parameters.
 
 ### `ContentConfigurableView`
 The `ContentConfigurableView` protocol defines a standardized way to set the content of a view. Instead of having a separate property for each part of the content your view displays, we wrap it up into one type so we can set it all at once:
 
-```
+```swift
 public protocol ContentConfigurableView: UIView {
   associatedtype Content: Equatable = Never
 
@@ -55,25 +75,71 @@ As an example, imagine we had a component called `CheckboxRow` that displays a t
 class CheckboxRow: UIView, ContentConfigurableView {
 
   struct Content: Equatable {
-    let title: String
-    let subtitle: String
-    let isChecked: Bool
+    var title: String?
+    var subtitle: String?
+    var isChecked: Bool
   }
 
   let titleLabel = UILabel()
   let subtitleLabel = UILabel()
-  let checkmarkView = UIImageView()
+  let checkboxView = UIImageView()
 
   func setContent(_ content: Content, animated: Bool) {
     titleLabel.text = content.title
     subtitleLabel.text = content.subtitle
-    checkmarkView.image = content.isChecked ? checkedImage : uncheckedImage
+    checkboxView.image = content.isChecked ? style.checkedImage : style.uncheckedImage
   }
 }
 ```
 
 The `Content` type being `Equatable` is used by `EpoxyCollectionView` to perform performant diffing when setting sections on a `CollectionView`.
 
+The content defaults to `Never` to allow for views that don't have content to conform to `EpoxyableView`. For example, a simple divider view might have no content.
+
+### `BehaviorsConfigurableView`
+
+The `BehaviorsConfigurableView` protocol defines a standardized way to set the "behaviors" associated with a view. Behaviors are defined as the non-`Equatable` properties that don't belong in the content, e.g. callback closures or delegates. Similar to `ContentConfigurableView`, we wrap up all of the behaviors into a single type so that they can all be set at once:
+
+```swift
+public protocol BehaviorsConfigurableView: UIView {
+  associatedtype Behaviors = Never
+
+  func setBehaviors(_ behaviors: Self.Behaviors?)
+}
+```
+
+As an example, we could define a `ButtonRow` that has a tap handler closure as part of its `Behaviors`:
+
+```swift
+final class ButtonRow: UIView, EpoxyableView {
+
+  struct Behaviors {
+    var didTap: (() -> Void)?
+  }
+
+  func setBehaviors(_ behaviors: Behaviors?) {
+    didTap = behaviors?.didTap
+  }
+
+  private let button = UIButton(type: .system)
+  private var didTap: (() -> Void)?
+
+  private func setUp() {
+    button.addTarget(self, action: #selector(handleTap), for: .touchUpInside)
+  }
+
+  @objc
+  private func handleTap() {
+    didTap?()
+  }
+}
+```
+
+The `setBehaviors` function takes an optional `Behaviors` parameter as behaviors are optional when creating Epoxy models. If you do not supply behaviors when creating an `EpoxyableView`, they will be _reset_ on the view before it is reused by calling `setBehaviors` with a `nil` behaviors parameter.
+
+Unlike content, behaviors are not require to be `Equatable`. As a result, behaviors will be set more often than content, needing to be updated every time the view's corresponding Epoxy model is updated. As such, setting behaviors should be as lightweight as possible.
+
+The behaviors default to `Never` to allow for views that don't have behaviors to conform to `EpoxyableView`. For example, a simple divider view might have no behaviors.
 
 ## Diffing
 The diffing section of `EpoxyCore` implements a version of [Paul Heckel's difference algorithm](https://dl.acm.org/doi/10.1145/359460.359467) for fast and efficient diffing between two collections. The two protocols of note here aer `Diffable` and `DiffableSection`:
@@ -112,12 +178,12 @@ Conforming to these protocols allows you to easily create changesets between two
 
 ```swift
 extension String: Diffable {
-  func isDiffableItemEqual(to otherDiffableItem: Diffable) -> Bool {
+  public func isDiffableItemEqual(to otherDiffableItem: Diffable) -> Bool {
     guard let otherString = otherDiffableItem as? String else { return false }
     return self == otherString
   }
 
-  var diffIdentifier: AnyHashable { self }
+  public var diffIdentifier: AnyHashable { self }
 }
 
 let set1 = ["a", "b", "c", "d"]
@@ -130,16 +196,15 @@ The result of the `makeChangeset(from:)` call will be an [`IndexChangeset`](http
 `DiffableSection` is very similar where each `DiffableSection` contains a set of `Diffable` items internally. As an example, we could use the `String` extension above and introduce a `StringSection` to get changesets between sections of `Strings`
 
 ```swift
-struct StringSection: DiffableSection: Equatable {
-  let diffIdentifier: String
-  let diffableItems: [String]
+struct StringSection: DiffableSection, Equatable {
+  var diffIdentifier: AnyHashable
+  var diffableItems: [String]
 
   func isDiffableItemEqual(to otherDiffableItem: Diffable) -> Bool {
     guard let otherSection = otherDiffableItem as? StringSection else { return false }
     return self == otherSection
   }
 }
-
 
 let section1 = StringSection(
   diffIdentifier: 1,
@@ -185,3 +250,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 ```
+
+## Models
+
+WIP
