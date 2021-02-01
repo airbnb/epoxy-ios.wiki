@@ -13,7 +13,7 @@ struct ItemModel<View: UIView, Content: Equatable> {
   let content: Content
 
   // A closure invoked with context from Epoxy to give you a chance to set your view's content
-  let setContent: (CallbackContext) -> Void
+  let setContent: (CallbackContext, Content) -> Void
 
   // A closure that returns the view that Epoxy will render inside the CollectionView cell. This will only be called when
   // needed as views are reused.
