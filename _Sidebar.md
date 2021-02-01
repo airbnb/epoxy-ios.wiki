@@ -12,6 +12,16 @@
 * [`CollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#collectionview)
 
 #### [`EpoxyBars`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars)
+* [Overview](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#overview)
+* [Keyboard Avoidance](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#keyboard-avoidance)
+* [Overview](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#overview)
+* [Updating the bars](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#updating-the-bars)
+* [`BarModel`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#barmodel)
+* [Animations](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#animations)
+* [Keyboard avoidance](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#keyboard-avoidance)
+* [Safe area insets](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#safe-area-insets)
+* [Differences from `UINavigationBar` and `UIToolbar`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#differences-from-uinavigationbar-and-uitoolbar)
+* [Advanced use cases](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#advanced-use-cases)
 
 #### [`EpoxyNavigation`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyNavigationController)
 * [Basic usage](https://github.com/airbnb/epoxy-ios/wiki/EpoxyNavigationController#basic-usage)
