@@ -6,10 +6,16 @@
 * [Models](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCore#models)
 
 #### [`EpoxyCollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView)
+* [Overview](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#overview)
 * [`ItemModel` and `ItemModeling`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#itemmodel-and-itemmodeling)
 * [Using `EpoxyableView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#using-epoxyableview)
 * [`CollectionViewController`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#collectionviewcontroller)
 * [`CollectionView`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#collectionview)
+* [Handling selection](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#handling-selection)
+* [Setting view delegates and closures](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#handling-selection)
+* [Highlight and selection states](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#hightlight-and-selection-states)
+* [Responding to view appear / disappear events](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#responding-to-view-appear--disappear-events)
+* [Using `UICollectionViewFlowLayout`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyCollectionView#uicollectionviewflowlayout)
 
 #### [`EpoxyBars`](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars)
 * [Overview](https://github.com/airbnb/epoxy-ios/wiki/EpoxyBars#overview)
