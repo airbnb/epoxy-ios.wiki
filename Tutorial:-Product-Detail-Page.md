@@ -12,7 +12,7 @@ In this tutorial we will be building a simple page used to display a product. He
 
 <img width="350" src="https://user-images.githubusercontent.com/796488/104637155-43880d80-5659-11eb-916d-b4b3729aafc1.png" alt="A product page with an image and some text about the product" />
 
-You can start by creating a new Xcode project and including the Epoxy package, or you can build directly in the EpoxyExample app. This tutorial will not cover setting up a new app with Epoxy as that is covered in the README. There is already a completed version of this page [in the EpoxyExample app as ProductViewController](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift) which you can use for reference.
+You can start by creating a new Xcode project and including the Epoxy package, or you can build directly in the EpoxyExample app. This tutorial will not cover setting up a new app with Epoxy as that is covered in the README. There is already a completed version of this page [in the EpoxyExample app as ProductViewController](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift) which you can use for reference.
 
 Start by creating a new Swift file, I called mine `ProductViewController`, but you can call it whatever you'd like. If you are working in the EpoxyExample repo you'll need to name it something else.
 
@@ -175,7 +175,7 @@ ImageMarquee.itemModel(
 ```
 If you run the app, you should see the image view show up at the top of the screen!
 
-Try adding the title row and image row components yourself. You can see examples of implementations of these components in [Row](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/Row.swift) and [ImageRow](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ImageRow.swift) in the Example app. Verify your implementation against the [`ProductViewController` example in the `EpoxyExample` app](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift).
+Try adding the title row and image row components yourself. You can see examples of implementations of these components in [Row](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/Row.swift) and [ImageRow](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ImageRow.swift) in the Example app. Verify your implementation against the [`ProductViewController` example in the `EpoxyExample` app](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift).
 
 ## Part 4: Adding a fixed bottom bar
 We now need to add the fixed "Buy Now!" button at the bottom of the screen. We can accomplish this using `BottomBarInstaller` from `EpoxyBars`. We'll start by setting up the `BottomBarInstaller` and installing it in our `viewDidLoad` method:
@@ -195,7 +195,7 @@ final class ProductViewController: EpoxyCollectionViewController {
 }
 ```
 
-Once the installer is installed, we need to provide it a set of bars to render. These follow the same conventions as `EpoxyCollectionView`. In the example below we have a component called [`ButtonRow`](https://git.musta.ch/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ButtonRow.swift) which conforms to `EpoxyableView`:
+Once the installer is installed, we need to provide it a set of bars to render. These follow the same conventions as `EpoxyCollectionView`. In the example below we have a component called [`ButtonRow`](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ButtonRow.swift) which conforms to `EpoxyableView`:
 
 ```swift
 override viewDidLoad() {
