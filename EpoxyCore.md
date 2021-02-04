@@ -142,13 +142,12 @@ Unlike content, behaviors are not required to be `Equatable`. As a result, behav
 The behaviors default to `Never` to allow for views that don't have behaviors to conform to `EpoxyableView`. For example, a simple divider view might have no behaviors.
 
 ## Diffing
-The diffing section of `EpoxyCore` implements a version of [Paul Heckel's difference algorithm](https://dl.acm.org/doi/10.1145/359460.359467) for fast and efficient diffing between two collections. The two protocols of note here aer `Diffable` and `DiffableSection`:
+The diffing section of `EpoxyCore` implements a version of [Paul Heckel's difference algorithm](https://dl.acm.org/doi/10.1145/359460.359467) for fast and efficient diffing between two collections. The two protocols of note here are `Diffable` and `DiffableSection`:
 
 ```swift
 /// A protocol that allows us to check identity and equality between items for the purposes of
 /// diffing.
 public protocol Diffable {
-
   /// Checks for equality between items when diffing.
   ///
   /// - Parameters:
