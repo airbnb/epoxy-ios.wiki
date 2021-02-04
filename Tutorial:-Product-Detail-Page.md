@@ -175,7 +175,7 @@ ImageMarquee.itemModel(
 ```
 If you run the app, you should see the image view show up at the top of the screen!
 
-Try adding the title row and image row components yourself. You can see examples of implementations of these components in [Text](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/TextRow.swift) and [ImageRow](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ImageRow.swift) in the Example app. Verify your implementation against the [`ProductViewController` example in the `EpoxyExample` app](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift).
+Try adding the title row and image row components yourself. You can see examples of implementations of these components in [TextRow](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/TextRow.swift) and [ImageRow](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/Views/ImageRow.swift) in the Example app. Verify your implementation against the [`ProductViewController` example in the `EpoxyExample` app](https://github.com/airbnb/epoxy-ios/blob/master/Example/EpoxyExample/ViewControllers/ProductViewController.swift).
 
 ## Part 4: Adding a fixed bottom bar
 We now need to add the fixed "Buy Now!" button at the bottom of the screen. We can accomplish this using `BottomBarInstaller` from `EpoxyBars`. We'll start by setting up the `BottomBarInstaller` and installing it in our `viewDidLoad` method:
