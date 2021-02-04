@@ -137,7 +137,7 @@ final class ButtonRow: UIView, BehaviorsConfigurableView {
 
 The `setBehaviors` function takes an optional `Behaviors` parameter as behaviors are optional when creating Epoxy models. If you do not supply behaviors when creating an `EpoxyableView`, they will be _reset_ on the view before it is reused by calling `setBehaviors` with a `nil` behaviors parameter.
 
-Unlike content, behaviors are not require to be `Equatable`. As a result, behaviors will be set more often than content, needing to be updated every time the view's corresponding Epoxy model is updated. As such, setting behaviors should be as lightweight as possible.
+Unlike content, behaviors are not required to be `Equatable`. As a result, behaviors will be set more often than content, needing to be updated every time the view's corresponding Epoxy model is updated. As such, setting behaviors should be as lightweight as possible.
 
 The behaviors default to `Never` to allow for views that don't have behaviors to conform to `EpoxyableView`. For example, a simple divider view might have no behaviors.
 
