@@ -4,7 +4,7 @@ LayoutGroups are UIKit [Auto Layout](https://developer.apple.com/library/archive
 
 Below are a few sample components from the Airbnb app that we've built using LayoutGroups. We have over 70 components built using LayoutGroups.
 
-![Example components built with LayoutGroups](docs/images/examples.png)
+![Example components built with LayoutGroups](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/layout_groups_examples.png)
 
 ## Overview
 
@@ -14,7 +14,7 @@ LayoutGroups follow the same design patterns as the rest of Epoxy by providing a
 
 | ActionRow |
 | --------- |
-| ![ActionRow screenshot](docs/images/ActionRow.png) |
+| ![ActionRow screenshot](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/ActionRow.png) |
 
 ```swift
 // Set of dataIDs to have consistent and unique IDs
@@ -56,7 +56,7 @@ Using `HGroup` is almost exactly the same as `VGroup` but the components are now
 
 | IconRow |
 | --------- |
-| ![IconRow screenshot](docs/images/IconRow.png) |
+| ![IconRow screenshot](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/IconRow.png) |
 
 ```swift
 enum DataID {
@@ -127,7 +127,7 @@ Here comes the fun part: `HGroup` and `VGroup` don't only accept views, but they
 
 | CheckboxRow |
 | --------- |
-| ![CheckboxRow](docs/images/CheckboxRow.png) |
+| ![CheckboxRow](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/CheckboxRow.png) |
 
 I could do it easily by combining an `HGroup` with a `VGroupItem` like this:
 
@@ -352,7 +352,7 @@ checkbox.verticalAlignemnt(.top)
 
 </td>
 <td>
-<img width="500" src="docs/images/CheckboxRow.png" alt="checkbox row with top aligned checkbox" />
+<img width="500" src="https://github.com/airbnb/epoxy-ios/blob/master/docs/images/CheckboxRow.png" alt="checkbox row with top aligned checkbox" />
 </td>
 </tr>
 <!-- Center alignment -->
@@ -365,7 +365,7 @@ checkbox.verticalAlignemnt(.center)
 
 </td>
 <td>
-<img width="500" src="docs/images/checkbox_row_center.png" alt="checkbox row with center aligned checkbox" />
+<img width="500" src="https://github.com/airbnb/epoxy-ios/blob/master/docs/images/checkbox_row_center.png" alt="checkbox row with center aligned checkbox" />
 </td>
 </tr>
 <!-- Bottom alignmnet -->
@@ -378,7 +378,7 @@ checkbox.verticalAlignemnt(.bottom)
 
 </td>
 <td>
-<img width="500" src="docs/images/checkbox_row_bottom.png" alt="checkbox row with bottom aligned checkbox" />
+<img width="500" src="https://github.com/airbnb/epoxy-ios/blob/master/docs/images/checkbox_row_bottom.png" alt="checkbox row with bottom aligned checkbox" />
 </td>
 </tr>
 <!-- Centered to subtitle alignmnet -->
@@ -391,7 +391,7 @@ checkbox.verticalAlignemnt(.centered(to: subtitleLabel))
 
 </td>
 <td>
-<img width="500" src="docs/images/checkbox_row_centered_to_subtitle.png" alt="checkbox row with checkbox aligned to the center of the subtitle" />
+<img width="500" src="https://github.com/airbnb/epoxy-ios/blob/master/docs/images/checkbox_row_centered_to_subtitle.png" alt="checkbox row with checkbox aligned to the center of the subtitle" />
 </td>
 </tr>
 <!-- Custom subtitle first baseline alignment -->
@@ -414,7 +414,7 @@ checkbox.verticalAlignment(
 
 </td>
 <td>
-<img src="docs/images/checkbox_row_custom_subtitle_first_baseline.png" alt="checkbox row with checkbox aligned to the center of the subtitle" />
+<img src="https://github.com/airbnb/epoxy-ios/blob/master/docs/images/checkbox_row_custom_subtitle_first_baseline.png" alt="checkbox row with checkbox aligned to the center of the subtitle" />
 </td>
 </tr>
 
@@ -463,7 +463,7 @@ One technique for making rows more accessible is to change the axis of the eleme
 
 | Default Type Size | Accessibility Type Size |
 | ----------------- | ----------------------- |
-| ![Default type size message row](docs/images/MessageRow.png) | ![Accessibility type size message row](docs/images/MessageRowReflow.png) |
+| ![Default type size message row](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/MessageRow.png) | ![Accessibility type size message row](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/MessageRowReflow.png) |
 
 Of course, you may not actually want your component (or parts of your component) to do this, so you can disable this behavior by setting the `reflowsForAccessibilityTypeSizes = false` on the `HGroup`.
 
@@ -533,7 +533,7 @@ Here’s the same `MessageRow` from before as an example of a more complex compo
 
 | MessageRow |
 | --------- |
-| ![MessageRow screenshot](docs/images/MessageRow.png) |
+| ![MessageRow screenshot](https://github.com/airbnb/epoxy-ios/blob/master/docs/images/MessageRow.png) |
 
 The code to create this component looks like this:
 
