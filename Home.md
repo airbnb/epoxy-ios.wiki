@@ -6,6 +6,9 @@ Code that is shared across all of the declarative UI systems encompassed in the 
 ### `EpoxyCollectionView`
 A declarative API for driving the content of a `UICollectionView`
 
+### `EpoxyLayoutGroups`
+A declarative API for building composable layouts in UIKit with a syntax similar to SwiftUI's stack APIs
+
 ### `EpoxyNavigationController`
 A declarative API to drive the view controller stack of a `UINavigationController`
 
