@@ -404,8 +404,6 @@ checkbox.verticalAlignment(
   .custom { [weak self] container, view in
     guard let self = self else { return [] }
     return [
-      view.leadingAnchor.constraint(
-        equalTo: container.leadingAnchor),
       view.firstBaselineAnchor.constraint(
         equalTo: self.subtitleLabel.firstBaselineAnchor)
     ]
